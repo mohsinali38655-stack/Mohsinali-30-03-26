@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phone Hunting App</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+    }
+
+    .h3{
+        
+        margin-right: 80%;
+        font-size: 1.3rem;
+    }
+    .button{
+        margin-top: -50px;
+        margin-left: 80%;
+    }
+
+    .section{
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: white;
+      text-align: center;
+    }
+
+    .content h1 {
+      margin-top: 30px;
+      font-size: 4rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+    .content p{
+        font-size: 1.2rem;
+        color: #ccc;
+        max-width: 500px;
+        margin: auto;
+
+    }
+    .content button{
+      margin-top: 20px;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(45deg, #6a11cb, #2575fc);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .search-box {
+      margin: 20px;
+    }
+
+    input {
+      padding: 10px;
+      width: 250px;
+      border-radius: 6px;
+      border: 1px solid black;
+      outline: none;
+      background-color: transparent;
+    }
+
+    button {
+      padding: 10px 15px;
+      margin-left: 5px;
+      border: none;
+      border-radius: 6px;
+      background: linear-gradient(45deg, purple, blue);
+      color: white;
+      cursor: pointer;
+    }
+    .phones-section{
+      /* height: 100vh; */
+      /* background: linear-gradient(135deg, #1c1c2b, #2c2c54); */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .phones {
+      position: relative;
+      width: 1000px;
+      height: 600px;
+      margin-top: 30px;  
+    }
+    .phone{
+      position: absolute;
+      transition: 0.4s;
+      filter: drop-shadow(0 20px 40px rgba(0,0,0,0.6));
+    }
+    .left{
+      width: 320px;
+      left: 0;
+      top: 40px;
+      opacity: 0.7;
+      transform: scale(0.9);
+    }
+    .center{
+      width: 500px;
+      left: 24%;
+      z-index: 3;
+      transform: scale(0.9);
+    
+    }
+    .right{
+      width: 320px;
+      right: 0;
+      top: 40px;
+      opacity: 0.7;
+      transform: scale(0.9);
+    }
+    .phones1{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
+    .card img {
+      width: 100%;
+      height: 200px;
+      object-fit: contain;
+    }
+
+    .details {
+      margin: 20px;
+      padding: 20px;
+      background: #1e293b;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="h3">
+            <h3>Hot Gadgets</h3>
+       </div>     
+<div class="button">
+<button>SIGN UP</button>
+</div>
+<br><br><br><br>
+<div class="content">
+  <h1>Apple Iphone 13 Pro Max</h1>
+  <p>There are many variations of passages of Lorem Ipsum available, but the majority
+      have suffered alteration in some form, by injected humou.</p>
+
+      <button>Buy Now</button>
+</div>
+<section class="phones-section">
+<div class="phones">
+      <img src="Phone.png" alt="" class="phone left">
+      <img src="Phone.png" alt="" class="phone center">
+      <img src="Phone.png" alt="" class="phone right">
+</div>
+</section>
+<h1>Search Your Phone</h1>
+  <div class="search-box">
+    <input id="search-field" type="text" placeholder="Search phone...">
+    <button onclick="handleSearch()">Search</button>
+  </div>
+
+  <div id="phone-container" class="phones1"></div>
+
+  <div id="show-all"></div>
+
+  <div id="phone-details" class="details"></div>
+
+  <script>
+
+    const handleSearch = async (showAll = false) => {
+      const searchText = document.getElementById('search-field').value || 'oppo';
+
+      const res = await fetch(`https://openapi.programming-hero.com/api/phones?search=${searchText}`);
+      const data = await res.json();
+
+      displayPhones(data.data, showAll);
+    };
+
+    const displayPhones = (phones, showAll) => {
+      const container = document.getElementById('phone-container');
+      const showAllContainer = document.getElementById('show-all');
+
+      container.innerHTML = '';
+
+      if (!showAll && phones.length > 6) {
+        phones = phones.slice(0, 6);
+        showAllContainer.innerHTML = `<button onclick="handleSearch(true)">Show All</button>`;
+      } else {
+        showAllContainer.innerHTML = '';
+      }
+
+      if (phones.length === 0) {
+        container.innerHTML = '<p>No phones found</p>';
+        return;
+      }
+
+      phones.forEach(phone => {
+        const div = document.createElement('div');
+        div.classList.add('card');
+
+        div.innerHTML = `
+          <img src="${phone.image}" />
+          <h3>${phone.phone_name}</h3>
+          <p>${phone.brand}</p>
+        `;
+
+        div.onclick = () => loadDetails(phone.slug);
+
+        container.appendChild(div);
+      });
+    };
+
+    const loadDetails = async (id) => {
+      const res = await fetch(`https://openapi.programming-hero.com/api/phone/${id}`);
+      const data = await res.json();
+
+      showDetails(data.data);
+    };
+
+    const showDetails = (phone) => {
+      const details = document.getElementById('phone-details');
+
+      details.innerHTML = `
+        <h2>${phone.name}</h2>
+        <img src="${phone.image}" width="200" />
+        <p><strong>Release:</strong> ${phone.releaseDate || 'No data'}</p>
+        <p><strong>Storage:</strong> ${phone.mainFeatures.storage}</p>
+        <p><strong>Display:</strong> ${phone.mainFeatures.displaySize}</p>
+        <p><strong>Chipset:</strong> ${phone.mainFeatures.chipSet}</p>
+      `;
+    };
+
+    // Load default data
+    handleSearch();
+
+  </script>
+
+</body>
+</html>
